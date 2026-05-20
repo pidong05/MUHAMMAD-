@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroMath Malaysia: Cucumber Growth Derivative Simulator</title>
+    <!-- Tailwind CSS for modern responsive styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for beautiful interactive animations and graphing -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome for clean, modern academic and field icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for a premium look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- HEADER & BANNER -->
+    <header class="bg-emerald-900 text-white shadow-lg border-b border-emerald-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-500 p-2.5 rounded-xl shadow-inner text-emerald-955 flex items-center justify-center">
+                    <i class="fa-solid fa-seedling text-2xl text-white"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold tracking-wider text-emerald-300 uppercase block">Agrotechnology Bioscience Portal (SFA: Agrotech)</span>
+                    <h1 class="text-xl md:text-2xl font-extrabold tracking-tight">AgroMath Malaysia</h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 bg-emerald-800/60 px-4 py-2 rounded-lg border border-emerald-700/50 text-xs text-emerald-200">
+                <span class="inline-block w-2.5 h-2.5 bg-green-400 rounded-full animate-pulse"></span>
+                Scenario: Lowland Cucumber (<em>Cucumis sativus</em>) Fertigation
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN BODY CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+        
+        <!-- INTRO & AGROTECH CONTEXT -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
+                        <i class="fa-solid fa-circle-info text-emerald-600"></i>
+                        Bioscience Scenario: Modeling Tropical Cucumber Growth & Derivatives
+                    </h2>
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        In Malaysian smart-fertigation farms (e.g., MARDI-inspired lowland setups), tracking the physical growth rate of <strong>Cucumber (<em>Cucumis sativus</em>)</strong> vines is vital. By calculating the rate of change of vine length with respect to time (<span class="font-semibold text-emerald-700">the derivative, <span class="italic">f'(x)</span></span>), growers can precisely target physiological changes. Rather than just tracking total height, knowing the <strong>exact growth velocity (cm/day)</strong> tells us exactly when transplant shock ends, when vegetative development peaks, and when energy redirects toward flowering and fruit development.
+                    </p>
+                    <div class="bg-emerald-50 border-l-4 border-emerald-600 p-4 rounded-r-xl">
+                        <h4 class="font-semibold text-emerald-900 text-sm mb-1">Why do we use Derivatives here?</h4>
+                        <p class="text-emerald-800 text-xs leading-relaxed">
+                            The derivative <strong class="italic">f'(x)</strong> represents the <strong>instantaneous growth rate</strong> in cm per day. When <strong class="italic">f''(x) = 0</strong> (the inflection point), the vine grows at maximum speed. Identifying this peak helps farmers time the application of high-nitrogen formulas (vegetative stage) and transition smoothly to high-potassium formulas (flowering & fruiting stage).
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap gap-4 text-xs text-slate-500">
+                    <span><i class="fa-solid fa-location-dot text-red-500 mr-1"></i> Lowland Selangor/Kelantan Fertigation</span>
+                    <span><i class="fa-solid fa-temperature-half text-orange-500 mr-1"></i> Average 28°C–34°C</span>
+                    <span><i class="fa-solid fa-database text-blue-500 mr-1"></i> MARDI Manual Referencing</span>
+                </div>
+            </div>
+
+            <!-- MATH MODEL CARD -->
+            <div class="bg-gradient-to-br from-emerald-900 to-teal-950 text-white rounded-2xl shadow-md p-6 flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-md font-bold text-emerald-300 uppercase tracking-wider">The Mathematical Model</h3>
+                        <span class="bg-emerald-800 text-emerald-200 text-xs px-2.5 py-1 rounded-full font-semibold">Logistic Growth</span>
+                    </div>
+                    
+                    <!-- Logistic Formula -->
+                    <div class="mb-4 bg-black/25 p-3.5 rounded-xl border border-white/10 text-center">
+                        <p class="text-xs text-slate-300 mb-1">Cumulative Vine Growth Curve <span class="italic">f(x)</span></p>
+                        <div class="font-mono text-base md:text-lg font-bold tracking-wide py-1 text-emerald-300">
+                            f(x) = L / (1 + e<sup>-k(x - x₀)</sup>)
+                        </div>
+                    </div>
+
+                    <!-- Derivative Formula -->
+                    <div class="mb-4 bg-black/25 p-3.5 rounded-xl border border-white/10 text-center">
+                        <p class="text-xs text-slate-300 mb-1">Instantaneous Growth Rate <span class="italic">f'(x)</span> (Derivative)</p>
+                        <div class="font-mono text-sm md:text-base font-bold tracking-wide py-1 text-teal-300">
+                            f'(x) = k · f(x) · (1 - f(x)/L)
+                        </div>
+                    </div>
+
+                    <!-- Variable Definitions -->
+                    <div class="space-y-1.5 text-xs text-slate-300 pt-2 border-t border-white/10">
+                        <div class="flex justify-between"><span><strong>x</strong> = Days After Planting (DAP)</span><span class="text-slate-400">0 to 40 days</span></div>
+                        <div class="flex justify-between"><span><strong>f(x)</strong> = Cumulated Vine Length</span><span class="text-slate-400">centimeters (cm)</span></div>
+                        <div class="flex justify-between"><span><strong>L</strong> = Carrying Capacity (Max Length)</span><span class="text-emerald-400 font-mono" id="val-info-L">250 cm</span></div>
+                        <div class="flex justify-between"><span><strong>k</strong> = Growth Rate Coefficient</span><span class="text-emerald-400 font-mono" id="val-info-k">0.15</span></div>
+                        <div class="flex justify-between"><span><strong>x₀</strong> = Inflection Point (Midpoint Day)</span><span class="text-emerald-400 font-mono" id="val-info-x0">20 DAP</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIMULATOR WORKSPACE -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- LEFT COLUMN: CONTROLS & DYNAMIC SLIDERS (lg:col-span-4) -->
+            <div class="lg:col-span-4 space-y-6">
+                <!-- PARAMETER CONFIGURATION -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-2.5 h-6 bg-emerald-600 rounded-full"></div>
+                        <h3 class="font-bold text-slate-900 text-base">Adjust Bio-Parameters</h3>
+                    </div>
+                    
+                    <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                        Modify parameters to simulate real-world agronomic variables such as changes in nutrient EC levels, water flow, or tropical pests.
+                    </p>
+
+                    <!-- Slider 1: Carrying Capacity (L) -->
+                    <div class="mb-5">
+                        <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                            <span class="flex items-center gap-1">
+                                <i class="fa-solid fa-arrows-up-down text-emerald-600"></i>
+                                Max Vine Height (L)
+                            </span>
+                            <span class="text-emerald-600 font-mono" id="lbl-L">240 cm</span>
+                        </div>
+                        <input type="range" id="slider-L" min="150" max="320" value="240" step="10" 
+                               class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600 focus:outline-none">
+                        <span class="text-[10px] text-slate-400 block mt-0.5">Influenced by genetic variety & trellis vertical capacity.</span>
+                    </div>
+
+                    <!-- Slider 2: Growth Velocity (k) -->
+                    <div class="mb-5">
+                        <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                            <span class="flex items-center gap-1">
+                                <i class="fa-solid fa-gauge text-teal-600"></i>
+                                Growth Rate Coeff. (k)
+                            </span>
+                            <span class="text-teal-600 font-mono" id="lbl-k">0.16</span>
+                        </div>
+                        <input type="range" id="slider-k" min="0.08" max="0.25" value="0.16" step="0.01" 
+                               class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-teal-600 focus:outline-none">
+                        <span class="text-[10px] text-slate-400 block mt-0.5">Increases with highly optimized fertigation nutrients.</span>
+                    </div>
+
+                    <!-- Slider 3: Midpoint Inflection Day (x0) -->
+                    <div class="mb-4">
+                        <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                            <span class="flex items-center gap-1">
+                                <i class="fa-solid fa-calendar-day text-blue-600"></i>
+                                Inflection Midpoint (x₀)
+                            </span>
+                            <span class="text-blue-600 font-mono" id="lbl-x0">18 DAP</span>
+                        </div>
+                        <input type="range" id="slider-x0" min="12" max="28" value="18" step="1" 
+                               class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600 focus:outline-none">
+                        <span class="text-[10px] text-slate-400 block mt-0.5">Midpoint of growth. Earlier is better (indicates rapid root setup).</span>
+                    </div>
+
+                    <!-- Preset Buttons -->
+                    <div class="pt-4 border-t border-slate-100">
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Simulate Malaysia Agrotech Scenarios:</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="applyPreset('optimal')" class="text-xs bg-emerald-50 text-emerald-700 font-semibold py-1.5 px-2 rounded-lg border border-emerald-200/50 hover:bg-emerald-100 transition-colors text-left flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Modern Greenhouse
+                            </button>
+                            <button onclick="applyPreset('stress')" class="text-xs bg-amber-50 text-amber-700 font-semibold py-1.5 px-2 rounded-lg border border-amber-200/50 hover:bg-amber-100 transition-colors text-left flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-amber-600"></span> Heat & Water Stress
+                            </button>
+                            <button onclick="applyPreset('mardi')" class="text-xs bg-blue-50 text-blue-700 font-semibold py-1.5 px-2 rounded-lg border border-blue-200/50 hover:bg-blue-100 transition-colors text-left flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-blue-600"></span> MARDI Lowland Standard
+                            </button>
+                            <button onclick="applyPreset('disease')" class="text-xs bg-rose-50 text-rose-700 font-semibold py-1.5 px-2 rounded-lg border border-rose-200/50 hover:bg-rose-100 transition-colors text-left flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-rose-600"></span> Downy Mildew Infest.
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ANALYTIC CARD - SELECTED VALUE EXPLAINER -->
+                <div class="bg-gradient-to-br from-slate-900 to-slate-950 text-white rounded-2xl shadow-md p-5 border border-slate-800">
+                    <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-800">
+                        <span class="text-xs font-bold text-emerald-400 tracking-wider uppercase"><i class="fa-solid fa-eye mr-1"></i> Interactive Inspector</span>
+                        <span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 text-[10px] font-bold px-2 py-0.5 rounded-full">Click on Chart</span>
+                    </div>
+
+                    <div id="inspector-placeholder" class="py-6 text-center text-slate-400 text-xs">
+                        <i class="fa-solid fa-computer-mouse text-2xl text-slate-500 mb-2 block"></i>
+                        Click on any coordinate point inside the graph area to calculate the local derivative instantly.
+                    </div>
+
+                    <div id="inspector-content" class="hidden">
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <div class="bg-white/5 p-3 rounded-xl border border-white/5">
+                                <span class="text-[10px] uppercase text-slate-400 block">Selected Timeline</span>
+                                <span class="text-lg font-black text-white font-mono" id="ins-day">DAP 18</span>
+                            </div>
+                            <div class="bg-white/5 p-3 rounded-xl border border-white/5">
+                                <span class="text-[10px] uppercase text-slate-400 block">Vine Length f(x)</span>
+                                <span class="text-lg font-black text-emerald-400 font-mono" id="ins-height">120 cm</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-emerald-950/40 p-3 rounded-xl border border-emerald-500/20 mb-4">
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-[10px] uppercase text-slate-300 font-semibold">GROWTH SPEED f'(x) (Slope)</span>
+                                <span class="text-[9px] bg-emerald-500 text-black px-1.5 py-0.2 rounded font-mono font-bold">Derivative</span>
+                            </div>
+                            <div class="text-2xl font-extrabold text-white font-mono flex items-baseline gap-1.5" id="ins-rate">
+                                9.60 <span class="text-xs font-normal text-slate-300">cm / day</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <span class="text-[10px] uppercase text-slate-400 block">Lowland Crop Physiology Guide</span>
+                            <p class="text-xs text-slate-300 leading-relaxed bg-white/5 p-3 rounded-lg border border-white/5" id="ins-layman">
+                                Plant is showing excellent development. The rate of change is at its highest point of the crop cycle. Ensure trellising is well tied.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: INTERACTIVE CHART & VISUAL Tangent (lg:col-span-8) -->
+            <div class="lg:col-span-8 space-y-6">
+                <!-- CHART CARD -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                        <div>
+                            <h3 class="font-extrabold text-slate-950 text-lg flex items-center gap-2">
+                                <i class="fa-solid fa-chart-line text-emerald-600"></i>
+                                Crop Growth Curve vs. Instantaneous Rate of Change
+                            </h3>
+                            <p class="text-xs text-slate-500">
+                                Left axis measures cumulative length (cm). Right axis measures daily growth rate (cm/day, the derivative).
+                            </p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="toggleVisuals('both')" id="btn-both" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-lg transition-colors border border-slate-200">Show Both</button>
+                            <button onclick="toggleVisuals('f')" id="btn-f" class="px-3 py-1 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-lg transition-colors border border-emerald-100">Only f(x)</button>
+                            <button onclick="toggleVisuals('df')" id="btn-df" class="px-3 py-1 bg-teal-50 text-teal-800 text-xs font-bold rounded-lg transition-colors border border-teal-100">Only f'(x)</button>
+                        </div>
+                    </div>
+
+                    <!-- Canvas wrapper with fixed aspect ratio/responsiveness -->
+                    <div class="relative w-full h-[320px] sm:h-[400px]">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500">
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span> Cumulative Vine (cm)
+                            <span class="w-3 h-3 rounded-full bg-teal-500 inline-block ml-3"></span> Growth Rate (cm/day)
+                            <span class="w-3 h-0.5 border-t-2 border-dashed border-red-500 inline-block ml-3"></span> Clicked Tangent Line
+                        </span>
+                        <button onclick="resetClick()" class="text-emerald-700 hover:underline font-semibold flex items-center gap-1">
+                            <i class="fa-solid fa-arrows-rotate"></i> Clear Selection
+                        </button>
+                    </div>
+                </div>
+
+                <!-- REAL STATISTICAL DATA & SCIENTIFIC SOURCES -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <h3 class="font-bold text-slate-900 text-sm mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-graduation-cap text-slate-600"></i>
+                        Scientific Field Validation (Malaysian Context)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-600 leading-relaxed">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/60">
+                            <span class="font-bold text-emerald-800 block mb-1">Lowland Low-Tech Greenhouse Constants:</span>
+                            Standard lowland open fertigation systems in Serdang, Selangor show a typical 40-day harvest timeline where local cucumbers (*variety MTg2*) yield approximately 3–4 kg per vine under an Electrical Conductivity (EC) of 1.8 to 2.2 mS/cm.
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/60">
+                            <span class="font-bold text-emerald-800 block mb-1">Data Source & Reference Standards:</span>
+                            <ul class="list-disc pl-4 space-y-1 mt-1 text-[11px]">
+                                <li><strong>MARDI Guide:</strong> <em>Manual Teknologi Penanaman Cili & Timun secara Fertigasi di Kawasan Rendah</em> (MARDI Pubs, 2021).</li>
+                                <li><strong>Journal of Tropical Agriculture & Food Science:</strong> <em>Yield response of local Cucumis cultivars under different organic fertigation regimens.</em></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- AGROTECH STUDY MODULE -->
+        <section class="mt-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-book-open text-emerald-700"></i>
+                Study Guide: The Agrotechnology-Calculus Bridge
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="border-t-4 border-emerald-600 pt-3">
+                    <h4 class="font-bold text-slate-900 text-sm mb-1.5">1. Early Phase (DAP 0–12): Transplant Recovery</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed mb-2">
+                        At transplanting, the growth rate <span class="italic text-teal-700 font-semibold">f'(x)</span> is nearly flat, typical of transplant shock. The root system is adjusting. 
+                    </p>
+                    <span class="text-[10px] bg-slate-100 text-slate-700 py-0.5 px-2 rounded-md font-semibold font-mono">Derivative value range: &lt; 2 cm/day</span>
+                </div>
+                <div class="border-t-4 border-amber-500 pt-3">
+                    <h4 class="font-bold text-slate-900 text-sm mb-1.5">2. Exponential Stage (DAP 13–24): Canopy Peak</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed mb-2">
+                        The inflection point (<span class="italic font-bold">x₀</span>) occurs when the derivative hits its global maximum. This represents the fastest vegetative cell division stage.
+                    </p>
+                    <span class="text-[10px] bg-amber-50 text-amber-800 py-0.5 px-2 rounded-md font-semibold font-mono">Derivative peak range: 8–12 cm/day</span>
+                </div>
+                <div class="border-t-4 border-blue-600 pt-3">
+                    <h4 class="font-bold text-slate-900 text-sm mb-1.5">3. Maturation Phase (DAP 25–40): Yield Divergence</h4>
+                    <p class="text-xs text-slate-500 leading-relaxed mb-2">
+                        As vegetative growth rate <span class="italic text-teal-700 font-semibold">f'(x)</span> approaches zero, the plant redirects energy and sucrose towards blossoms and fruit maturation.
+                    </p>
+                    <span class="text-[10px] bg-blue-50 text-blue-800 py-0.5 px-2 rounded-md font-semibold font-mono">Derivative value range: &lt; 2.5 cm/day</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 mt-12 py-8 border-t border-slate-800 text-xs text-center">
+        <div class="max-w-7xl mx-auto px-4 space-y-3">
+            <p class="text-slate-300">
+                Created for **SFA: Agrotech** Agrotechnology Bioscience Students at Malaysian Universities.
+            </p>
+            <p class="text-slate-500">
+                &copy; 2026 AgroMath Malaysia. Simulated with pure mathematical logistic derivatives. Powered by Chart.js.
+            </p>
+        </div>
+    </footer>
+
+    <!-- MATHEMATICS & INTERACTION LOGIC -->
+    <script>
+        // Default Model State Variables
+        let L = 240;      // Carrying capacity in cm
+        let k = 0.16;     // Growth rate coefficient
+        let x0 = 18;      // Midpoint day
+        
+        let selectedX = null; // Store selected timeline for tangent draw
+        let chart = null;     // ChartJS instance placeholder
+        let currentMode = 'both'; // Visual mode toggle ('both', 'f', 'df')
+
+        // Domestic Lowland Low-tech Agrotechnological preset profiles
+        const presets = {
+            optimal: { L: 280, k: 0.20, x0: 16 },
+            stress: { L: 170, k: 0.11, x0: 22 },
+            mardi: { L: 240, k: 0.16, x0: 18 },
+            disease: { L: 200, k: 0.13, x0: 15 }
+        };
+
+        /**
+         * Logistic Function f(x)
+         * Computes cumulated growth length
+         */
+        function logisticValue(x, currentL = L, currentK = k, currentX0 = x0) {
+            return currentL / (1 + Math.exp(-currentK * (x - currentX0)));
+        }
+
+        /**
+         * Derivative of the Logistic growth function f'(x)
+         * Represents rate of change (slope)
+         */
+        function derivativeValue(x, currentL = L, currentK = k, currentX0 = x0) {
+            const fx = logisticValue(x, currentL, currentK, currentX0);
+            return currentK * fx * (1 - (fx / currentL));
+        }
+
+        /**
+         * Tangent line calculation at a point x=t
+         * Equation: tangent(x) = f'(t) * (x - t) + f(t)
+         */
+        function computeTangentLine(x, selectedT, currentL = L, currentK = k, currentX0 = x0) {
+            const slope = derivativeValue(selectedT, currentL, currentK, currentX0);
+            const valueAtT = logisticValue(selectedT, currentL, currentK, currentX0);
+            return slope * (x - selectedT) + valueAtT;
+        }
+
+        /**
+         * Returns Malaysian lowland specific cucumber physiological feedback based on DAP and growth velocity
+         */
+        function getAgrotechInsight(day, length, rate) {
+            if (day < 8) {
+                return `<strong>Early establishment phase:</strong> The vine is recoverying from transplanting shock (length: ${length.toFixed(1)} cm). The growth rate is extremely small (${rate.toFixed(2)} cm/day). Focus on establishing healthy roots; keep fertigation EC around 1.3 - 1.5 mS/cm.`;
+            } else if (day >= 8 && day < 15) {
+                return `<strong>Early vegetative phase:</strong> Growth rate is climbing quickly (${rate.toFixed(2)} cm/day). The plant is developing primary stems and leaves. Trellising must start now. Increase the nutrient EC dosage slightly to 1.8 mS/cm.`;
+            } else if (day >= 15 && day < 22) {
+                return `<strong>Peak vegetative growth:</strong> High rate of change detected (${rate.toFixed(2)} cm/day). This is close to or at the inflection midpoint. High water and potassium demand. Prune lateral branches up to the 5th node to maximize vertical airflow and prevent powdery mildew in hot Malaysian weather.`;
+            } else if (day >= 22 && day < 32) {
+                return `<strong>Transition phase:</strong> Cumulative height approaches ${length.toFixed(1)} cm. The growth velocity is slowing down (${rate.toFixed(2)} cm/day) as energy transitions from stem expansion to reproductive yellow flowers. Transition standard fertilizer formula to fruit enhancement high-K (potassium) mixture.`;
+            } else {
+                return `<strong>Maturation and harvest stage:</strong> Growth speed is near flat (${rate.toFixed(2)} cm/day). Vine length has stabilized near ${length.toFixed(1)} cm. First harvests can begin. Continuous cropping of mature 20cm cucumbers every 48 hours is vital to encourage secondary fruit sets.`;
+            }
+        }
+
+        /**
+         * Gather datasets for Chart.js
+         */
+        function compileChartDatasets() {
+            const days = Array.from({length: 41}, (_, i) => i);
+            const dataF = [];
+            const dataDf = [];
+            const dataTangent = [];
+
+            days.forEach(day => {
+                dataF.push(logisticValue(day));
+                dataDf.push(derivativeValue(day));
+                
+                if (selectedX !== null) {
+                    // Only generate values for the tangent lines near the selected point for visually cleaner graphs
+                    if (day >= selectedX - 8 && day <= selectedX + 8) {
+                        dataTangent.push({ x: day, y: computeTangentLine(day, selectedX) });
+                    }
+                }
+            });
+
+            const datasets = [];
+
+            // Add cumulative vine growth dataset f(x)
+            if (currentMode === 'both' || currentMode === 'f') {
+                datasets.push({
+                    label: 'Cumulative Vine Growth f(x) (cm)',
+                    data: dataF,
+                    borderColor: '#059669', // Emerald 600
+                    backgroundColor: 'rgba(5, 150, 105, 0.05)',
+                    borderWidth: 3,
+                    yAxisID: 'y',
+                    tension: 0.1,
+                    pointRadius: 2,
+                    pointHoverRadius: 6,
+                    fill: true
+                });
+            }
+
+            // Add growth rate dataset f'(x)
+            if (currentMode === 'both' || currentMode === 'df') {
+                datasets.push({
+                    label: "Growth Velocity f'(x) (cm/day)",
+                    data: dataDf,
+                    borderColor: '#0d9488', // Teal 600
+                    backgroundColor: 'transparent',
+                    borderWidth: 2.5,
+                    borderDash: [2, 2],
+                    yAxisID: 'y1',
+                    tension: 0.1,
+                    pointRadius: 2,
+                    pointHoverRadius: 6
+                });
+            }
+
+            // Add custom visual clicked tangent dataset
+            if (selectedX !== null && (currentMode === 'both' || currentMode === 'f')) {
+                // Compile matching data structured specifically for coordinates
+                const formattedTangentData = days.map(day => {
+                    if (day >= selectedX - 6 && day <= selectedX + 6) {
+                        return computeTangentLine(day, selectedX);
+                    }
+                    return null;
+                });
+
+                datasets.push({
+                    label: `Tangent Slope at Day ${selectedX}`,
+                    data: formattedTangentData,
+                    borderColor: '#ef4444', // Red 500
+                    borderWidth: 2,
+                    borderDash: [6, 6],
+                    yAxisID: 'y',
+                    pointRadius: 0,
+                    fill: false
+                });
+
+                // Single point highlight
+                datasets.push({
+                    label: `Selected Point (DAP ${selectedX})`,
+                    data: days.map(day => day === selectedX ? logisticValue(selectedX) : null),
+                    borderColor: '#ef4444',
+                    backgroundColor: '#ef4444',
+                    borderWidth: 1,
+                    yAxisID: 'y',
+                    pointRadius: 8,
+                    pointHoverRadius: 10,
+                    showLine: false
+                });
+            }
+
+            return datasets;
+        }
+
+        /**
+         * Redraw the whole Chart.js frame
+         */
+        function refreshSimulation() {
+            const datasets = compileChartDatasets();
+            
+            // Sync variable status displays
+            document.getElementById('val-info-L').innerText = `${L} cm`;
+            document.getElementById('val-info-k').innerText = `${k.toFixed(2)}`;
+            document.getElementById('val-info-x0').innerText = `${x0} DAP`;
+
+            if (chart) {
+                chart.data.datasets = datasets;
+                chart.update();
+            } else {
+                initiateChart(datasets);
+            }
+
+            // Sync inspector displays if a point is selected
+            if (selectedX !== null) {
+                const len = logisticValue(selectedX);
+                const rate = derivativeValue(selectedX);
+                
+                document.getElementById('inspector-placeholder').classList.add('hidden');
+                document.getElementById('inspector-content').classList.remove('hidden');
+                
+                document.getElementById('ins-day').innerText = `DAP ${selectedX}`;
+                document.getElementById('ins-height').innerText = `${len.toFixed(1)} cm`;
+                document.getElementById('ins-rate').innerText = `${rate.toFixed(2)} cm/day`;
+                document.getElementById('ins-layman').innerHTML = getAgrotechInsight(selectedX, len, rate);
+            } else {
+                document.getElementById('inspector-placeholder').classList.remove('hidden');
+                document.getElementById('inspector-content').classList.add('hidden');
+            }
+        }
+
+        /**
+         * First-time initialization of ChartJS
+         */
+        function initiateChart(initialDatasets) {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 41}, (_, i) => i),
+                    datasets: initialDatasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false // We use our own customized badge indicator below the canvas
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y.toFixed(2);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Timeline (Days After Transplanting - DAP)',
+                                color: '#475569',
+                                font: {
+                                    weight: 'bold',
+                                    size: 11
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(226, 232, 240, 0.6)'
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Cumulated Vine Length f(x) (cm)',
+                                color: '#059669',
+                                font: {
+                                    weight: 'bold',
+                                    size: 11
+                                }
+                            },
+                            min: 0,
+                            max: 350,
+                            grid: {
+                                color: 'rgba(226, 232, 240, 0.6)'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: "Growth Speed f'(x) (cm/day)",
+                                color: '#0d9488',
+                                font: {
+                                    weight: 'bold',
+                                    size: 11
+                                }
+                            },
+                            min: 0,
+                            max: 20,
+                            // Avoid layout visual overlapping of grids
+                            grid: {
+                                drawOnChartArea: false
+                            }
+                        }
+                    },
+                    onClick: (event, activeElements) => {
+                        if (activeElements.length > 0) {
+                            const index = activeElements[0].index;
+                            selectedX = index;
+                            refreshSimulation();
+                        }
+                    }
+                }
+            });
+        }
+
+        // Wire up control sliders dynamically
+        document.getElementById('slider-L').addEventListener('input', (e) => {
+            L = parseInt(e.target.value);
+            document.getElementById('lbl-L').innerText = `${L} cm`;
+            refreshSimulation();
+        });
+
+        document.getElementById('slider-k').addEventListener('input', (e) => {
+            k = parseFloat(e.target.value);
+            document.getElementById('lbl-k').innerText = `${k.toFixed(2)}`;
+            refreshSimulation();
+        });
+
+        document.getElementById('slider-x0').addEventListener('input', (e) => {
+            x0 = parseInt(e.target.value);
+            document.getElementById('lbl-x0').innerText = `${x0} DAP`;
+            refreshSimulation();
+        });
+
+        /**
+         * Load Scenario Presets
+         */
+        function applyPreset(presetKey) {
+            const data = presets[presetKey];
+            if (data) {
+                L = data.L;
+                k = data.k;
+                x0 = data.x0;
+                
+                // Update slider elements
+                document.getElementById('slider-L').value = L;
+                document.getElementById('lbl-L').innerText = `${L} cm`;
+                
+                document.getElementById('slider-k').value = k;
+                document.getElementById('lbl-k').innerText = `${k.toFixed(2)}`;
+                
+                document.getElementById('slider-x0').value = x0;
+                document.getElementById('lbl-x0').innerText = `${x0} DAP`;
+                
+                // Automatically focus on inflection point when a new preset loads
+                selectedX = x0;
+                
+                refreshSimulation();
+            }
+        }
+
+        /**
+         * Filter which curves to view (f(x), f'(x) or both)
+         */
+        function toggleVisuals(mode) {
+            currentMode = mode;
+            
+            // Highlight active buttons
+            const modes = ['both', 'f', 'df'];
+            modes.forEach(m => {
+                const btn = document.getElementById(`btn-${m}`);
+                if (m === mode) {
+                    btn.className = "px-3 py-1 bg-emerald-600 text-white text-xs font-bold rounded-lg transition-colors border border-emerald-600 shadow-sm";
+                } else {
+                    // Reapply default styles
+                    if (m === 'both') btn.className = "px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-lg transition-colors border border-slate-200";
+                    if (m === 'f') btn.className = "px-3 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg transition-colors border border-emerald-100";
+                    if (m === 'df') btn.className = "px-3 py-1 bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold rounded-lg transition-colors border border-teal-100";
+                }
+            });
+
+            refreshSimulation();
+        }
+
+        /**
+         * Clear active tangent tracking
+         */
+        function resetClick() {
+            selectedX = null;
+            refreshSimulation();
+        }
+
+        // Run simulation sequence on window render
+        window.onload = function() {
+            applyPreset('mardi');
+        };
+    </script>
+</body>
+</html>
